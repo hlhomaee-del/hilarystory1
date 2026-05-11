@@ -83,6 +83,11 @@ body.large-text .story-text { font-size: 1.55rem !important; }
 .api-status { font-size: 0.78rem; margin-top: 6px; font-weight: 600; }
 .api-status.connected { color: var(--leaf-green); }
 .api-status.disconnected { color: #999; }
+.api-status.error { color: #b00020; }
+.api-test-btn { margin-top: 10px; width: 100%; padding: 10px 14px; border: none; border-radius: 12px; background: linear-gradient(135deg, #27ae60, #2d8f55); color: white; font-family: var(--font-story); font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(39,174,96,.22); }
+.api-test-btn:disabled { opacity: .55; cursor: not-allowed; }
+.api-debug { margin-top: 8px; font-size: .72rem; line-height: 1.35; color: #6a5a4a; background: rgba(255,255,255,.55); padding: 8px 10px; border-radius: 10px; display: none; }
+.api-debug.show { display: block; }
 #story-container { position: fixed; inset: 0; display: none; overflow: hidden; }
 #story-container.active { display: block; }
 .forest-bg { position: absolute; inset: 0; overflow: hidden; }
@@ -204,7 +209,7 @@ body.large-text .story-text { font-size: 1.55rem !important; }
 <body>
 <div id="loading-screen"><div class="loading-title">🌿 Loading your story...</div><div style="font-size:4rem;margin-bottom:18px;animation:float 2s ease-in-out infinite;">📖</div><div class="loading-bar-container"><div class="loading-bar" id="loading-bar"></div></div><div class="loading-text">Preparing the forest...</div></div>
 <div id="title-screen" style="display:none;"><div class="title-bg"></div><div class="title-bg-trees"></div><div class="title-leaf" style="left:10%;font-size:1.8rem;animation-duration:12s;">🍃</div><div class="title-leaf" style="left:30%;font-size:1.2rem;animation-duration:15s;animation-delay:-3s;">🍂</div><div class="title-leaf" style="left:60%;font-size:1.5rem;animation-duration:18s;animation-delay:-7s;">🍃</div><div class="title-leaf" style="left:80%;font-size:1rem;animation-duration:14s;animation-delay:-5s;">🍂</div><div class="title-content"><div class="book-icon">📖</div><h1 class="main-title">The Little Bridge<br>in the Forest</h1><p class="main-subtitle">A story about kindness, courage, and being brave</p><div class="menu-buttons"><button class="menu-btn btn-read-to-me" onclick="startStory('readToMe')">🔊 Read To Me</button><button class="menu-btn btn-read-myself" onclick="startStory('readMyself')">📖 Read By Myself</button><button class="menu-btn btn-settings-menu" onclick="toggleSettings()">⚙️ Settings</button></div></div><div class="title-characters"><span>🐷</span><span>🐰</span><span>🐻</span><span>🐦‍⬛</span></div></div>
-<div id="settings-panel"><div class="settings-card"><h2 class="settings-title">⚙️ Settings</h2><div class="setting-row"><span class="setting-label">🔤 Dyslexia-Friendly Font</span><button class="toggle-switch" id="toggle-dyslexia" onclick="toggleDyslexia()"></button></div><div class="setting-row"><span class="setting-label">🔍 Larger Text</span><button class="toggle-switch" id="toggle-large" onclick="toggleLargeText()"></button></div><div class="setting-row"><span class="setting-label">🌙 Bedtime Music</span><button class="toggle-switch" id="toggle-music" onclick="toggleBedtimeMusic()"></button></div><div class="setting-row"><span class="setting-label">▶️ Autoplay Story</span><button class="toggle-switch" id="toggle-autoplay" onclick="toggleAutoplay()"></button></div><div class="setting-row"><span class="setting-label">🌿 Forest Sounds</span><button class="toggle-switch on" id="toggle-ambient" onclick="toggleAmbient()"></button></div><div class="api-key-section"><label>🎙️ AI Voice Narration (OpenAI)</label><div class="api-hint">Paste your OpenAI API key for realistic AI character voices. For public GitHub Pages, use a backend/proxy instead of exposing your key.</div><input class="api-key-input" id="openai-key" type="password" placeholder="sk-..." oninput="checkApiKey()"><div class="api-status disconnected" id="api-status">⚪ Using browser voices</div></div><button class="settings-close" onclick="toggleSettings()">Done ✓</button></div></div>
+<div id="settings-panel"><div class="settings-card"><h2 class="settings-title">⚙️ Settings</h2><div class="setting-row"><span class="setting-label">🔤 Dyslexia-Friendly Font</span><button class="toggle-switch" id="toggle-dyslexia" onclick="toggleDyslexia()"></button></div><div class="setting-row"><span class="setting-label">🔍 Larger Text</span><button class="toggle-switch" id="toggle-large" onclick="toggleLargeText()"></button></div><div class="setting-row"><span class="setting-label">🌙 Bedtime Music</span><button class="toggle-switch" id="toggle-music" onclick="toggleBedtimeMusic()"></button></div><div class="setting-row"><span class="setting-label">▶️ Autoplay Story</span><button class="toggle-switch" id="toggle-autoplay" onclick="toggleAutoplay()"></button></div><div class="setting-row"><span class="setting-label">🌿 Forest Sounds</span><button class="toggle-switch on" id="toggle-ambient" onclick="toggleAmbient()"></button></div><div class="api-key-section"><label>🎙️ AI Voice Narration (OpenAI)</label><div class="api-hint">Paste your OpenAI API key, then tap “Test AI Voice.” If the API fails, this page will show the exact reason instead of silently using the robot browser voice. Do not publish your key on GitHub Pages.</div><input class="api-key-input" id="openai-key" type="password" placeholder="sk-proj-... or sk-..." oninput="checkApiKey()"><button class="api-test-btn" id="api-test-btn" onclick="testOpenAIVoice()">🎙️ Test AI Voice</button><div class="api-status disconnected" id="api-status">⚪ Using browser voices</div><div class="api-debug" id="api-debug"></div></div><button class="settings-close" onclick="toggleSettings()">Done ✓</button></div></div>
 <div class="audio-loading" id="audio-loading"><span class="spinner"></span> Generating voice...</div>
 <div id="story-container"><div class="top-controls"><button class="ctrl-btn" id="btn-mute" onclick="toggleMute()" title="Mute">🔊</button><button class="ctrl-btn" onclick="toggleSettings()" title="Settings">⚙️</button><button class="ctrl-btn" onclick="goHome()" title="Home">🏠</button></div><div class="narration-controls" id="narration-controls" style="display:none;"><button class="ctrl-btn" id="btn-play" onclick="toggleNarration()" title="Play/Pause">▶️</button><button class="ctrl-btn" onclick="repeatNarration()" title="Repeat">🔄</button></div><div class="scene-indicator" id="scene-indicator"></div><div id="scenes-wrapper"></div><div class="nav-controls"><button class="nav-btn btn-back" id="btn-prev" onclick="prevScene()">◀ Back</button><button class="nav-btn btn-next" id="btn-next" onclick="nextScene()">Next ▶</button></div></div>
 <div class="moral-overlay" id="moral-overlay"><div class="moral-bg"></div><div class="moral-stars" id="moral-stars"></div><div class="moral-card"><div class="moral-heart">💛</div><div class="moral-text">Being kind does not mean letting others control you.<br><br><span style="font-size:0.85em;opacity:0.85;">It's okay to say NO and walk away. 🌿</span></div><button class="moral-continue-btn" onclick="showQuiz()">Continue to Questions ⭐</button></div></div>
@@ -214,13 +219,187 @@ function createBridgeSVG() { return `<svg class="bridge-svg" viewBox="0 0 520 16
 const scenes=[{id:1,bg:'day',text:'Deep in a beautiful green forest, there was a little wooden bridge over a sparkling river. Three best friends lived nearby.',characters:[{emoji:'🐷',x:'20%',y:'35%',anim:'char-bounce'},{emoji:'🐰',x:'42%',y:'33%',anim:'char-bounce'},{emoji:'🐻',x:'64%',y:'30%',anim:'char-bounce'}],narration:'Deep in a beautiful green forest, there was a little wooden bridge over a sparkling river. Three best friends lived nearby.',voice:'narrator',showBridge:true},{id:2,bg:'day',text:'<span class="speaker-name speaker-pippa">Pippa</span> the Pig was sweet and shy. <span class="speaker-name speaker-rory">Rory</span> the Rabbit loved to hop and play. <span class="speaker-name speaker-bram">Bram</span> the Bear was calm and wise. Every day, they crossed the bridge together.',characters:[{emoji:'🐷',x:'18%',y:'34%',anim:'char-bounce'},{emoji:'🐰',x:'45%',y:'32%',anim:'char-bounce'},{emoji:'🐻',x:'68%',y:'29%',anim:'char-bounce'}],narration:'Pippa the Pig was sweet and shy. Rory the Rabbit loved to hop and play. Bram the Bear was calm and wise. Every day, they crossed the little bridge together, laughing and singing.',voice:'narrator',showBridge:true},{id:3,bg:'day',text:'One day, a loud crow named <span class="speaker-name speaker-cass">Cass</span> landed on the bridge. <span class="dialogue">"Nobody crosses unless they do something for me first!"</span> he shouted.',characters:[{emoji:'🐦‍⬛',x:'42%',y:'18%',anim:'char-talk',size:'5rem'}],narration:'One day, a loud crow named Cass landed right on the middle of the bridge. "Nobody crosses unless they do something for me first!" he shouted in a big, bossy voice.',voice:'cass',showBridge:true},{id:4,bg:'day',text:'The forest animals were afraid. One gave berries. One carried heavy sticks. One gave a pretty ribbon. <span class="speaker-name speaker-cass">Cass</span> smiled. <span class="dialogue">"Good!"</span>',characters:[{emoji:'🐿️',x:'15%',y:'38%'},{emoji:'🦆',x:'35%',y:'36%'},{emoji:'🐭',x:'55%',y:'39%'},{emoji:'🐦‍⬛',x:'42%',y:'16%',anim:'char-talk'}],narration:'The forest animals were afraid of Cass. A little squirrel gave berries. A duck carried heavy sticks. A tiny mouse gave a pretty ribbon. Cass smiled and said, "Good!"',voice:'narrator',showBridge:true},{id:5,bg:'day',text:'<span class="speaker-name speaker-pippa">Pippa</span> watched quietly. <span class="dialogue">"Why are they giving him their things?"</span> she whispered. <span class="dialogue">"Because they are scared,"</span> said <span class="speaker-name speaker-rory">Rory</span>.',characters:[{emoji:'🐷',x:'22%',y:'35%'},{emoji:'🐰',x:'45%',y:'33%'},{emoji:'🐻',x:'65%',y:'30%'}],narration:'Pippa watched quietly. "Why are they giving him their things?" she whispered to her friends. "Because they are scared," said Rory softly.',voice:'pippa',showBridge:false},{id:6,bg:'day',text:'The next day, <span class="speaker-name speaker-cass">Cass</span> said to <span class="speaker-name speaker-pippa">Pippa</span>, <span class="dialogue">"Carry these rocks for me first!"</span> <span class="dialogue">"They are too heavy,"</span> said Pippa quietly.',characters:[{emoji:'🐦‍⬛',x:'55%',y:'22%',anim:'char-talk',size:'4.5rem'},{emoji:'🐷',x:'28%',y:'37%'}],narration:'The next day, Cass said to Pippa, "Carry these rocks for me first!" The rocks were big and heavy. "They are too heavy," said Pippa quietly. She felt a heavy feeling in her tummy.',voice:'cass',showBridge:true},{id:7,bg:'day',text:'<span class="speaker-name speaker-cass">Cass</span> said, <span class="dialogue">"If you don\'t help me, I will make trouble for you."</span> <span class="speaker-name speaker-pippa">Pippa</span> felt a heavy rock in her tummy.',characters:[{emoji:'🐦‍⬛',x:'55%',y:'20%',anim:'char-talk',size:'5rem'},{emoji:'🐷',x:'28%',y:'38%'}],narration:'Cass said in a firm voice, "If you don\'t help me, I will make trouble for you." Pippa felt a heavy rock in her tummy. She felt scared and didn\'t know what to do.',voice:'cass',showBridge:true},{id:8,bg:'day',text:'Then <span class="speaker-name speaker-pippa">Pippa</span> remembered something <span class="speaker-name speaker-bram">Bram</span> once told her: <span class="dialogue">"A kind heart does not mean becoming small for others."</span>',characters:[{emoji:'🐷',x:'30%',y:'35%'},{emoji:'🐻',x:'58%',y:'30%',anim:'char-talk'},{emoji:'💛',x:'44%',y:'15%',anim:'anim-heartbeat',sound:'forest'}],narration:'Then Pippa remembered something special. Her friend Bram once told her: "A kind heart does not mean becoming small for others." Those words made Pippa feel a little bit braver inside.',voice:'bram',showBridge:false},{id:9,bg:'day',text:'<span class="speaker-name speaker-pippa">Pippa</span> looked at <span class="speaker-name speaker-cass">Cass</span> and asked, <span class="dialogue">"Why should I carry your rocks?"</span> Cass was surprised. No one had ever asked him that before.',characters:[{emoji:'🐷',x:'28%',y:'35%',anim:'char-talk'},{emoji:'🐦‍⬛',x:'58%',y:'24%'}],narration:'Pippa took a deep breath. She looked at Cass and asked in a clear voice, "Why should I carry your rocks?" Cass was very surprised! No one had ever asked him that before.',voice:'pippa',showBridge:true},{id:10,bg:'day',text:'<span class="dialogue">"I said DO IT!"</span> <span class="speaker-name speaker-cass">Cass</span> shouted. But <span class="speaker-name speaker-pippa">Pippa</span> took a deep breath and walked away. Calmly.',characters:[{emoji:'🐦‍⬛',x:'58%',y:'22%',anim:'char-talk',size:'4.5rem'},{emoji:'🐷',x:'18%',y:'37%'}],narration:'"I said DO IT!" Cass shouted loudly. But Pippa did something very brave. She took a deep, slow breath, and she walked away. Calmly. Quietly. Bravely.',voice:'narrator',showBridge:true},{id:11,bg:'day',text:'<span class="speaker-name speaker-pippa">Pippa</span> told <span class="speaker-name speaker-bram">Bram</span> what happened. Bram said, <span class="dialogue">"Sometimes others use fear to feel big. Someone else\'s anger is not your job."</span>',characters:[{emoji:'🐷',x:'30%',y:'37%'},{emoji:'🐻',x:'58%',y:'31%',anim:'char-talk'}],narration:'Pippa told Bram everything that happened. Bram smiled gently and said, "Sometimes others use fear to feel big. But remember, someone else\'s anger is not your job." Pippa felt safe.',voice:'bram',showBridge:false},{id:12,bg:'day',text:'The next day, <span class="speaker-name speaker-pippa">Pippa</span> walked across the bridge with her friends. The other animals stopped giving <span class="speaker-name speaker-cass">Cass</span> their things too.',characters:[{emoji:'🐷',x:'18%',y:'33%',anim:'char-bounce'},{emoji:'🐰',x:'35%',y:'31%',anim:'char-bounce'},{emoji:'🐻',x:'52%',y:'28%',anim:'char-bounce'},{emoji:'🐿️',x:'68%',y:'33%',anim:'char-bounce'}],narration:'The next day, Pippa walked across the bridge with all her friends. Rory hopped beside her. Bram walked behind her. And the other animals stopped giving Cass their things too. Together, they were all brave!',voice:'narrator',showBridge:true},{id:13,bg:'sunset',text:'<span class="speaker-name speaker-pippa">Pippa</span> felt taller inside. She learned that she can be kind without letting others control her. 🌅',characters:[{emoji:'🐷',x:'30%',y:'31%',anim:'char-bounce'},{emoji:'🐰',x:'47%',y:'29%',anim:'char-bounce'},{emoji:'🐻',x:'62%',y:'27%',anim:'char-bounce'}],narration:'Pippa felt taller inside. She learned something very important. She can be kind and still be strong. She can say no, and still be a good friend. And that made her feel like the bravest little pig in the whole forest.',voice:'narrator',showBridge:true,isEnding:true}];
 const quizData=[{question:"Was Pippa weak or strong when she walked away from Cass?",emoji:"💪",options:["Very strong!","Very weak","I don't know"],correct:0,feedback:"That's right! Walking away from someone who is being mean takes a LOT of courage. Pippa was very, very strong! 🌟"},{question:"What did Bram say about having a kind heart?",emoji:"💛",options:["A kind heart means saying yes to everything","A kind heart does not mean becoming small for others","A kind heart means giving everything away"],correct:1,feedback:"Exactly! Being kind is wonderful, but you never have to make yourself small just to make someone else happy. 🐻💛"},{question:"If someone tells you to do something that feels wrong, what can you do?",emoji:"🤔",options:["Say 'no' and walk away","Do it anyway","Hide and cry"],correct:0,feedback:"Yes! It is always okay to say 'no' if something feels wrong. You can walk away and tell someone you trust. You are allowed to feel safe! 🌿"},{question:"Why did the other animals give Cass their things?",emoji:"😟",options:["Because they liked Cass","Because they were scared","Because Cass asked nicely"],correct:1,feedback:"That's right. The animals were scared. But nobody should have to give things away just because they feel scared. Pippa showed them that it's okay to be brave! ⭐"},{question:"What is the most important thing Pippa learned?",emoji:"🌟",options:["To never be kind again","You can be kind AND strong at the same time","To always do what others tell you"],correct:1,feedback:"Wonderful! You can be the kindest person and still stand up for yourself. Kindness and bravery go together like sunshine and flowers! 🌻💛"}];
 let currentScene=0, storyMode='readMyself', isMuted=false, isAutoplay=false, ambientEnabled=true;let bedtimeMusicEnabled=false,isSpeaking=false,currentAudioEl=null,audioCtx=null,ambientNodes={};let quizIndex=0,score=0;let ttsCache=new Map();
-function getOpenAIKey(){const el=document.getElementById('openai-key');return el?el.value.trim():'';}function checkApiKey(){const k=getOpenAIKey(),s=document.getElementById('api-status');if(k&&(k.startsWith('sk-')||k.startsWith('sk-proj-'))){s.textContent='🟢 Key entered — AI voices active';s.className='api-status connected';}else{s.textContent='⚪ Using browser voices';s.className='api-status disconnected';}}
-const OPENAI_TTS_MODEL='tts-1-hd';const oaiVoice={narrator:'fable',pippa:'shimmer',rory:'nova',bram:'onyx',cass:'echo'};const oaiSpeed={narrator:.95,pippa:.92,rory:1.02,bram:.86,cass:1};
-async function playNarrationFromBlob(blob,text,sceneIndex){stopAllAudio();const url=URL.createObjectURL(blob);const a=new Audio(url);currentAudioEl=a;isSpeaking=true;const playBtn=document.getElementById('btn-play');if(playBtn)playBtn.textContent='⏸️';const words=text.split(/\s+/).filter(Boolean);const wordEls=document.querySelectorAll(`[data-scene="${sceneIndex}"]`);const msPerWord=Math.max(120,Math.floor((text.length*38)/Math.max(words.length,1)));let wi=0;const hi=setInterval(()=>{if(wi<wordEls.length){wordEls.forEach(w=>w.classList.remove('active'));if(wordEls[wi])wordEls[wi].classList.add('active');wi++;}},msPerWord);a.onended=()=>{clearInterval(hi);wordEls.forEach(w=>w.classList.remove('active'));isSpeaking=false;currentAudioEl=null;if(playBtn)playBtn.textContent='▶️';URL.revokeObjectURL(url);if(isAutoplay&&currentScene<scenes.length-1)setTimeout(()=>nextScene(),1500);else if(isAutoplay&&currentScene===scenes.length-1)setTimeout(()=>showMoral(),2000);};await a.play();}
-async function speakWithOpenAI(text,voiceType){const key=getOpenAIKey();if(!key)return false;const voice=oaiVoice[voiceType]||'fable',speed=oaiSpeed[voiceType]||1,loading=document.getElementById('audio-loading'),cacheKey=`${OPENAI_TTS_MODEL}|${voice}|${speed}|${text}`;try{if(ttsCache.has(cacheKey)){await playNarrationFromBlob(ttsCache.get(cacheKey),text,currentScene);return true;}loading.classList.add('show');const r=await fetch('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:OPENAI_TTS_MODEL,input:text,voice:voice,speed:speed,response_format:'mp3'})});loading.classList.remove('show');if(!r.ok){console.warn('OpenAI TTS failed:',r.status);return false;}const blob=await r.blob();ttsCache.set(cacheKey,blob);await playNarrationFromBlob(blob,text,currentScene);return true;}catch(e){loading.classList.remove('show');console.warn('OpenAI TTS error:',e);return false;}}
+function getOpenAIKey(){
+  const el=document.getElementById('openai-key');
+  return el ? el.value.trim() : '';
+}
+function looksLikeOpenAIKey(k){
+  return !!k && (k.startsWith('sk-') || k.startsWith('sk-proj-')) && k.length > 20;
+}
+function setApiStatus(message,type='disconnected'){
+  const s=document.getElementById('api-status');
+  if(!s) return;
+  s.textContent=message;
+  s.className='api-status '+type;
+}
+function setApiDebug(message){
+  const d=document.getElementById('api-debug');
+  if(!d) return;
+  if(message){d.textContent=message;d.classList.add('show');}
+  else{d.textContent='';d.classList.remove('show');}
+}
+function checkApiKey(){
+  const k=getOpenAIKey();
+  try{ if(k) localStorage.setItem('littleBridgeOpenAIKey',k); else localStorage.removeItem('littleBridgeOpenAIKey'); }catch(e){}
+  setApiDebug('');
+  if(looksLikeOpenAIKey(k)){
+    setApiStatus('🟢 Key entered — tap “Test AI Voice” to confirm it works','connected');
+  }else{
+    setApiStatus('⚪ Using browser voices — paste an OpenAI API key first','disconnected');
+  }
+}
+function loadSavedOpenAIKey(){
+  try{
+    const saved=localStorage.getItem('littleBridgeOpenAIKey');
+    const el=document.getElementById('openai-key');
+    if(saved && el){el.value=saved;checkApiKey();}
+  }catch(e){}
+}
+
+// Current OpenAI speech models and voices. This page first tries the newest natural model,
+// then falls back to older TTS models if the user's account does not have access yet.
+const OPENAI_TTS_MODELS=['gpt-4o-mini-tts','tts-1-hd','tts-1'];
+const oaiVoiceModern={narrator:'marin',pippa:'shimmer',rory:'nova',bram:'cedar',cass:'echo'};
+const oaiVoiceLegacy={narrator:'fable',pippa:'shimmer',rory:'nova',bram:'onyx',cass:'echo'};
+const oaiSpeed={narrator:.95,pippa:.92,rory:1.02,bram:.86,cass:1};
+const oaiInstructions={
+  narrator:'Warm, gentle bedtime-story narrator. Expressive and natural, not robotic. Speak to a six-year-old with wonder and calm pacing.',
+  pippa:'A sweet, shy little pig voice. Gentle, brave, and child-friendly.',
+  rory:'A bright, playful rabbit voice. Energetic but not too fast.',
+  bram:'A calm, wise bear voice. Slow, warm, reassuring, and protective.',
+  cass:'A bossy crow voice. Dramatic and slightly sharp, but still safe for children.'
+};
+function voiceForModel(model,voiceType){
+  if(model.startsWith('gpt-4o-mini-tts')) return oaiVoiceModern[voiceType] || 'marin';
+  return oaiVoiceLegacy[voiceType] || 'fable';
+}
+function bodyForSpeech(model,text,voiceType){
+  const body={model:model,input:text,voice:voiceForModel(model,voiceType),response_format:'mp3',speed:oaiSpeed[voiceType]||1};
+  if(model.startsWith('gpt-4o-mini-tts')) body.instructions=oaiInstructions[voiceType]||oaiInstructions.narrator;
+  return body;
+}
+function friendlyOpenAIError(status,errorText){
+  let msg='OpenAI voice failed.';
+  const lower=(errorText||'').toLowerCase();
+  if(status===401) msg='The API key was rejected. Check that the key is copied correctly and starts with sk-proj- or sk-.';
+  else if(status===429 && lower.includes('quota')) msg='Your OpenAI API account has no credits/quota. ChatGPT Plus does not automatically include API credits.';
+  else if(status===429) msg='The API is rate-limited right now. Try again shortly.';
+  else if(status===404 || lower.includes('model')) msg='This API key/account may not have access to that voice model yet. I tried the fallback models too.';
+  else if(lower.includes('cors') || lower.includes('failed to fetch')) msg='The browser blocked the direct API call. For GitHub Pages, use a backend/proxy so the key stays hidden.';
+  return msg;
+}
+async function playNarrationFromBlob(blob,text,sceneIndex){
+  stopAllAudio();
+  const url=URL.createObjectURL(blob);
+  const a=new Audio(url);
+  currentAudioEl=a;
+  isSpeaking=true;
+  const playBtn=document.getElementById('btn-play');
+  if(playBtn)playBtn.textContent='⏸️';
+  const words=text.split(/\s+/).filter(Boolean);
+  const wordEls=document.querySelectorAll(`[data-scene="${sceneIndex}"]`);
+  const msPerWord=Math.max(120,Math.floor((text.length*38)/Math.max(words.length,1)));
+  let wi=0;
+  const hi=setInterval(()=>{
+    if(wi<wordEls.length){
+      wordEls.forEach(w=>w.classList.remove('active'));
+      if(wordEls[wi])wordEls[wi].classList.add('active');
+      wi++;
+    }
+  },msPerWord);
+  a.onended=()=>{
+    clearInterval(hi);
+    wordEls.forEach(w=>w.classList.remove('active'));
+    isSpeaking=false;
+    currentAudioEl=null;
+    if(playBtn)playBtn.textContent='▶️';
+    URL.revokeObjectURL(url);
+    if(isAutoplay&&currentScene<scenes.length-1)setTimeout(()=>nextScene(),1500);
+    else if(isAutoplay&&currentScene===scenes.length-1)setTimeout(()=>showMoral(),2000);
+  };
+  a.onerror=()=>{
+    clearInterval(hi);
+    wordEls.forEach(w=>w.classList.remove('active'));
+    isSpeaking=false;
+    currentAudioEl=null;
+    if(playBtn)playBtn.textContent='▶️';
+    URL.revokeObjectURL(url);
+    setApiStatus('🔴 Audio file could not play in this browser','error');
+  };
+  await a.play();
+}
+async function fetchOpenAISpeech(text,voiceType){
+  const key=getOpenAIKey();
+  if(!looksLikeOpenAIKey(key)) throw new Error('No valid-looking OpenAI API key was entered.');
+  let lastError='';
+  for(const model of OPENAI_TTS_MODELS){
+    try{
+      setApiStatus('🎙️ Generating AI voice with '+model+'...','connected');
+      const r=await fetch('https://api.openai.com/v1/audio/speech',{
+        method:'POST',
+        headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},
+        body:JSON.stringify(bodyForSpeech(model,text,voiceType))
+      });
+      if(r.ok){
+        const blob=await r.blob();
+        setApiStatus('🟢 AI voice working — using '+model,'connected');
+        setApiDebug('');
+        return {blob,model};
+      }
+      const errorText=await r.text();
+      lastError=`${model} failed. Status ${r.status}: ${errorText}`;
+      console.error('OpenAI TTS failed:',lastError);
+      if(r.status===401 || r.status===429) break;
+    }catch(e){
+      lastError=String(e && e.message ? e.message : e);
+      console.error('OpenAI TTS fetch error:',lastError);
+      if(lastError.toLowerCase().includes('failed to fetch')) break;
+    }
+  }
+  throw new Error(lastError || 'OpenAI speech request failed.');
+}
+async function speakWithOpenAI(text,voiceType){
+  const key=getOpenAIKey();
+  if(!looksLikeOpenAIKey(key)) return false;
+  const loading=document.getElementById('audio-loading');
+  const cacheKey='openai-v4|'+voiceType+'|'+text;
+  try{
+    if(ttsCache.has(cacheKey)){
+      await playNarrationFromBlob(ttsCache.get(cacheKey),text,currentScene);
+      return true;
+    }
+    if(loading)loading.classList.add('show');
+    const result=await fetchOpenAISpeech(text,voiceType);
+    if(loading)loading.classList.remove('show');
+    ttsCache.set(cacheKey,result.blob);
+    await playNarrationFromBlob(result.blob,text,currentScene);
+    return true;
+  }catch(e){
+    if(loading)loading.classList.remove('show');
+    const raw=String(e && e.message ? e.message : e);
+    const statusMatch=raw.match(/Status\s+(\d+)/i);
+    const status=statusMatch?parseInt(statusMatch[1],10):0;
+    const friendly=friendlyOpenAIError(status,raw);
+    setApiStatus('🔴 '+friendly,'error');
+    setApiDebug(raw.slice(0,700));
+    console.error('OpenAI voice failed, browser voice will be used:',raw);
+    return false;
+  }
+}
+async function testOpenAIVoice(){
+  const btn=document.getElementById('api-test-btn');
+  if(btn){btn.disabled=true;btn.textContent='Testing AI voice...';}
+  stopAllAudio();
+  const ok=await speakWithOpenAI('Hello. I am Pippa from the little bridge in the forest. This is the natural AI voice.', 'pippa');
+  if(!ok){
+    const u=new SpeechSynthesisUtterance('The AI voice did not work yet. Please read the error message in settings.');
+    u.rate=.85;u.pitch=1.1;speechSynthesis.speak(u);
+  }
+  if(btn){btn.disabled=false;btn.textContent='🎙️ Test AI Voice';}
+}
 function getVS(v){const s={narrator:{pitch:1,rate:.85,vol:1},pippa:{pitch:1.4,rate:.82,vol:.9},rory:{pitch:1.2,rate:1,vol:1},bram:{pitch:.7,rate:.75,vol:1},cass:{pitch:.9,rate:.95,vol:1}};return s[v]||s.narrator;}function speakBrowser(text,vt,si){const u=new SpeechSynthesisUtterance(text),vs=getVS(vt);u.pitch=vs.pitch;u.rate=vs.rate;u.volume=vs.vol;u.lang='en-US';const voices=speechSynthesis.getVoices();if(voices.length){const en=voices.filter(v=>v.lang.startsWith('en'));if(en.length)u.voice=en[0];}let wi=0;const we=document.querySelectorAll(`[data-scene="${si}"]`);u.onboundary=e=>{if(e.name==='word'&&wi<we.length){we.forEach(w=>w.classList.remove('active'));if(we[wi])we[wi].classList.add('active');wi++;}};u.onend=()=>{isSpeaking=false;we.forEach(w=>w.classList.remove('active'));document.getElementById('btn-play').textContent='▶️';if(isAutoplay&&currentScene<scenes.length-1)setTimeout(()=>nextScene(),1500);else if(isAutoplay&&currentScene===scenes.length-1)setTimeout(()=>showMoral(),2000);};u.onstart=()=>{isSpeaking=true;document.getElementById('btn-play').textContent='⏸️';};speechSynthesis.speak(u);}speechSynthesis.onvoiceschanged=function(){};
 async function narrateScene(si){if(isMuted)return;const s=scenes[si];if(!s||!s.narration)return;stopAllAudio();const ok=await speakWithOpenAI(s.narration,s.voice);if(!ok)speakBrowser(s.narration,s.voice,si);}function stopAllAudio(){speechSynthesis.cancel();if(currentAudioEl){currentAudioEl.pause();currentAudioEl.currentTime=0;currentAudioEl=null;}isSpeaking=false;const b=document.getElementById('btn-play');if(b)b.textContent='▶️';}function toggleNarration(){if(currentAudioEl){if(isSpeaking){currentAudioEl.pause();isSpeaking=false;document.getElementById('btn-play').textContent='▶️';}else{currentAudioEl.play();isSpeaking=true;document.getElementById('btn-play').textContent='⏸️';}}else if(isSpeaking){speechSynthesis.pause();isSpeaking=false;document.getElementById('btn-play').textContent='▶️';}else if(speechSynthesis.paused){speechSynthesis.resume();isSpeaking=true;document.getElementById('btn-play').textContent='⏸️';}else narrateScene(currentScene);}function repeatNarration(){stopAllAudio();setTimeout(()=>narrateScene(currentScene),300);}
-window.addEventListener('load',()=>{let p=0;const lb=document.getElementById('loading-bar');const li=setInterval(()=>{p+=Math.random()*15+5;if(p>=100){p=100;clearInterval(li);setTimeout(()=>{document.getElementById('loading-screen').classList.add('hidden');document.getElementById('title-screen').style.display='';},400);}lb.style.width=p+'%';},200);buildDots();buildScenes();populateMoralStars();});
+window.addEventListener('load',()=>{loadSavedOpenAIKey();let p=0;const lb=document.getElementById('loading-bar');const li=setInterval(()=>{p+=Math.random()*15+5;if(p>=100){p=100;clearInterval(li);setTimeout(()=>{document.getElementById('loading-screen').classList.add('hidden');document.getElementById('title-screen').style.display='';},400);}lb.style.width=p+'%';},200);buildDots();buildScenes();populateMoralStars();});
 function buildDots(){const c=document.getElementById('scene-indicator');for(let i=0;i<scenes.length;i++){const d=document.createElement('div');d.className='scene-dot'+(i===0?' active':'');c.appendChild(d);}}function buildScenes(){const w=document.getElementById('scenes-wrapper');scenes.forEach((s,i)=>{const e=document.createElement('div');e.className='scene'+(i===0?' active':'');e.id='scene-'+i;e.innerHTML=buildHTML(s,i);w.appendChild(e);});}
 function emojiSound(emoji){return {'🐷':'pippa','🐰':'rory','🐻':'bram','🐦‍⬛':'cass','🐿️':'squirrel','🦆':'duck','🐭':'mouse'}[emoji]||'forest';}
 function buildHTML(s,idx){const isSunset=s.bg==='sunset',sky=isSunset?'sky-sunset':'sky-day';let chars='';(s.characters||[]).forEach(c=>{const sz=c.size||'4rem';const soundName=c.sound||emojiSound(c.emoji);chars+=`<button type="button" class="character character-btn ${c.anim||''}" style="left:${c.x};top:${c.y};font-size:${sz};" onclick="playCharacterSound('${soundName}')" aria-label="${soundName}" title="Tap me">${c.emoji}</button>`;});let bridge='';if(s.showBridge)bridge=`<div class="bridge-container" onclick="playCharacterSound('bridge')">${createBridgeSVG()}</div>`;let ff='';if(isSunset||idx>10)for(let i=0;i<15;i++){const x=Math.random()*90+5,y=Math.random()*50+10,d=Math.random()*4,du=3+Math.random()*3;ff+=`<div class="firefly" style="left:${x}%;top:${y}%;animation-delay:${d}s;animation-duration:${du}s;"></div>`;}let lv='';for(let i=0;i<7;i++){const x=Math.random()*80+10,du=10+Math.random()*8,dl=Math.random()*du,em=Math.random()>.5?'🍃':'🍂',dx=(Math.random()-.5)*200,dy=300+Math.random()*200,rt=360+Math.random()*360;lv+=`<div class="floating-leaf" style="left:${x}%;top:-5%;font-size:${1+Math.random()}rem;animation-duration:${du}s;animation-delay:-${dl}s;--leaf-dx:${dx}px;--leaf-dy:${dy}px;--leaf-rot:${rt}deg;">${em}</div>`;}let tr='';for(let i=0;i<14;i++){const l=(i/14)*100+Math.random()*5-2.5,h=55+Math.random()*60,cw=35+Math.random()*40,ch=30+Math.random()*35,sh=35+Math.floor(Math.random()*55),g=isSunset?`rgb(${sh+45},${sh+25},${sh-5})`:`rgb(${sh-5},${sh+70},${sh-5})`;tr+=`<div class="css-tree" style="left:${l}%;"><div class="canopy-el" style="width:${cw}px;height:${ch}px;background:${g};border-radius:50%;"></div><div class="trunk-el" style="height:${h*.42}px;"></div></div>`;}let bushes='';for(let i=0;i<10;i++){const l=Math.random()*96,w=28+Math.random()*36,h=18+Math.random()*22,sh=55+Math.floor(Math.random()*40);bushes+=`<div class="bush" style="left:${l}%;width:${w}px;height:${h}px;background:rgb(${sh-10},${sh+60},${sh-10});"></div>`;}let flowers='';for(let i=0;i<9;i++){const l=Math.random()*95,em=['🌼','🌸','🌻'][Math.floor(Math.random()*3)];flowers+=`<div class="flower-clump" style="left:${l}%;">${em}</div>`;}let gr='';for(let i=0;i<35;i++){const gl=Math.random()*100,gh=8+Math.random()*15,gd=Math.random()*3;gr+=`<div class="grass-blade" style="left:${gl}%;height:${gh}px;animation-delay:${gd}s;"></div>`;}let sp='';for(let i=0;i<12;i++){const sx=Math.random()*95+2,sy=Math.random()*80+10,sd=Math.random()*3;sp+=`<div class="river-sparkle" style="left:${sx}%;top:${sy}%;animation-delay:${sd}s;"></div>`;}const wt=wrapWords(s.text,idx);return `<div class="forest-bg"><div class="sky-layer ${sky}"></div><div class="cloud cloud-1"></div><div class="cloud cloud-2"></div><div class="cloud cloud-3"></div><div class="hills-back"></div><div class="hills-front"></div><div class="tree-layer">${tr}</div><div class="ground-layer">${gr}${bushes}${flowers}</div><div class="river" onclick="playCharacterSound('river')"><div class="river-shimmer"></div>${sp}</div>${bridge}${chars}${ff}${lv}</div><div class="text-panel"><div class="story-text" id="story-text-${idx}">${wt}</div></div>`;}
